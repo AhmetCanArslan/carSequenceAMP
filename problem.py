@@ -40,8 +40,17 @@ def make_cars(n=100, level="orta", seed=0):
     Aynı seed her seferinde aynı araçları üretir, böylece deneyler tekrarlanabilir.
     """
     rng = random.Random(seed)
-    return [[1 if rng.random() < ZORLUK[level] * p / q else 0 for _, p, q in OPTIONS]
-            for _ in range(n)]
+    cars = []
+    for _ in range(n):
+        car = []
+        for isim, p, q in OPTIONS:
+            olasilik = ZORLUK[level] * p / q
+            if rng.random() < olasilik:
+                car.append(1)   # bu araçta opsiyon var
+            else:
+                car.append(0)   # yok
+        cars.append(car)
+    return cars
 
 
 def violations(sequence, cars):
@@ -52,18 +61,31 @@ def violations(sequence, cars):
     Penceredeki araçların p'den fazlası o opsiyonu taşıyorsa 1 ihlal sayılır.
     Sonuç 0 ise sıralama tüm kısıtlara uyuyor demektir.
     """
-    total = 0
+    ihlal = 0
     n = len(sequence)
-    for j, (_, p, q) in enumerate(OPTIONS):
-        for start in range(n - q + 1):
-            if sum(cars[sequence[i]][j] for i in range(start, start + q)) > p:
-                total += 1
-    return total
+    for j, (isim, p, q) in enumerate(OPTIONS):
+        for baslangic in range(n - q + 1):
+            # penceredeki araçlardan kaçı j. opsiyonu taşıyor?
+            sayac = 0
+            for i in range(baslangic, baslangic + q):
+                arac = sequence[i]
+                sayac += cars[arac][j]
+            if sayac > p:
+                ihlal += 1
+    return ihlal
 
 
 if __name__ == "__main__":
+
+    DENEME = 30
+    rng = random.Random(123)
+    print(f"{'seviye':8} | araç | {'ortalama':>8} | {'en iyi':>6} | {'en kötü':>7}")
     for level in ZORLUK:
         cars = make_cars(100, level)
-        seq = list(range(len(cars)))
-        random.shuffle(seq)
-        print(f"{level:6} | {len(cars)} araç | rastgele sıralamanın ihlali: {violations(seq, cars)}")
+        sonuclar = []
+        for _ in range(DENEME):
+            seq = list(range(len(cars)))
+            rng.shuffle(seq)
+            sonuclar.append(violations(seq, cars))
+        ort = sum(sonuclar) / DENEME
+        print(f"{level:8} | {len(cars):4} | {ort:8.1f} | {min(sonuclar):6} | {max(sonuclar):7}")
