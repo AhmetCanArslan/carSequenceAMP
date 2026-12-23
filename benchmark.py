@@ -1,24 +1,23 @@
 import csv
-import glob
+import os
 import statistics
 import time
 from multiprocessing import Pool
 
-from reader import read_file
-from sa import simulated_annealing as sa
+from sa import load, simulated_annealing as sa
 
 SEEDS = 5   
 
 # Bilinen en iyi değerler (literatür). Set 2'nin hepsinin çözümü var -> 0.
 # Set 1: CSPLib sonuçlar sayfası. Gagné: Gravel, Gagné & Price (2005), Tablo 7.
-BILINEN = {"4/72": 0, "6/76": 6, "10/93": 3, "16/81": 0, "19/71": 2,
-           "21/90": 2, "36/92": 2, "41/66": 0, "26/82": 0}
+BILINEN = {"4-72": 0, "6-76": 6, "10-93": 3, "16-81": 0, "19-71": 2,
+           "21-90": 2, "36-92": 2, "41-66": 0, "26-82": 0}
 gagne = {200: [0, 2, 4, 7, 6, 6, 0, 8, 10, 19],
          300: [0, 12, 13, 7, 29, 2, 0, 8, 7, 21],
          400: [1, 16, 9, 19, 0, 0, 4, 4, 5, 0]}
 for n, degerler in gagne.items():
     for i, v in enumerate(degerler, 1):
-        BILINEN[f"pb_{n}_{i:02d}.txt"] = v
+        BILINEN[f"pb_{n}_{i:02d}"] = v
 
 
 def calistir(is_):
@@ -29,9 +28,8 @@ def calistir(is_):
 
 
 if __name__ == "__main__":
-    probs = read_file("data/data.txt")
-    for f in sorted(glob.glob("data/gagne/ProblemDataSet200to400/*.txt")):
-        probs.update(read_file(f))
+    adlar = sorted(f[:-4] for f in os.listdir("data") if f.endswith(".txt"))
+    probs = {ad: load(ad) for ad in adlar}
 
     isler = [(ad, s, p, q, cars) for ad, (p, q, cars) in probs.items() for s in range(SEEDS)]
     with Pool() as pool:

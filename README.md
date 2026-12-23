@@ -30,9 +30,9 @@ Literatürdeki adı **Car Sequencing Problem**. CSPLib kütüphanesinde ilk prob
 
 ```
 set     örnek   araç            kaynak                     bu projede
-Set 1     9     100             Regin ve Puget (1997)      data/data.txt, ilk 9 problem
-Set 2    70     200             CSPLib, zorluk 60 ile 90   data/data.txt, 60 01 ile 90 10
-Set 3    30     200, 300, 400   Gravel, Gagné, Price 2005  data/gagne/
+Set 1     9     100             Regin ve Puget (1997)      data/4-72.txt gibi, 9 dosya
+Set 2    70     200             CSPLib, zorluk 60 ile 90   data/60-01.txt ile data/90-10.txt
+Set 3    30     200, 300, 400   Gravel, Gagné, Price 2005  data/pb_200_01.txt ile data/pb_400_10.txt
 ```
 
 Toplam **109 problem**.
@@ -43,7 +43,7 @@ Set 2'deki problemlerin hepsinin 0 ihlalli bir çözümü var. Set 1 ve Set 3 i�
 
 ## 2. Veriyi okumak
 
-Bir problem dosyası sadece sayılardan oluşur. `#` ile başlayan satırlar açıklamadır. Örnek olarak `4/72` problemine bakalım:
+Her problem `data/` içinde ayrı bir dosyadır ve sadece sayılardan oluşur. Problemi dosya adıyla çağırırız: `load("4-72")`. (Literatürdeki `4/72` adı, dosya adında `/` olamadığı için `4-72` yazılır.) `data/4-72.txt` dosyasına bakalım:
 
 ```
 100 5 22          <== 1. satır
@@ -95,11 +95,11 @@ Aynı opsiyonlara sahip araçlar tek satırda bir sınıf olarak verilir:
 
 Yani sınıf 0'dan 6 araç var ve her biri opsiyon 1 ile opsiyon 4'ü taşıyor.
 
-Sınıflardaki adetlerin toplamı her zaman 1. satırdaki araç sayısına eşittir. `reader.py` bunu `assert` ile kontrol eder.
+Sınıflardaki adetlerin toplamı her zaman 1. satırdaki araç sayısına eşittir. `sa.py` içindeki `load` bunu `assert` ile kontrol eder.
 
 ### Kodda veri nasıl tutuluyor
 
-`reader.py` her sınıfı adedi kadar çoğaltır ve şu üçlüyü döndürür:
+`load` her sınıfı adedi kadar çoğaltır ve şu üçlüyü döndürür:
 
 ```
 p    = [1, 2, 1, 2, 1]
@@ -280,7 +280,6 @@ Bu hesap `sa.py` içindeki `cost` fonksiyonunda yapılıyor. `problem.py` içind
 ## Çalıştırma
 
 ```
-python3 reader.py      # 109 problemi okur, kontrol eder
 python3 sa.py          # 10 araçlık test + 85 04 problemi üzerinde SA
 python3 benchmark.py   # tüm problemler, 5 seed, sonuçlar CSV dosyalarına
 ```

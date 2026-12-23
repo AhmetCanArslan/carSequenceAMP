@@ -1,6 +1,15 @@
 import math
 import random
-from reader import read_file
+
+
+def load(name):
+    rows = [[int(x) for x in line.split()] for line in open(f"data/{name}.txt")]
+    p, q = rows[1], rows[2]
+    cars = []
+    for row in rows[3:]:                   # sınıf no, adet, opsiyonlar
+        cars += [row[2:]] * row[1]         # aynı sınıftan 'adet' tane araç
+    assert len(cars) == rows[0][0], "sınıf adetlerinin toplamı araç sayısını tutmuyor"
+    return p, q, cars
 
 
 def cost(sequence, cars, p, q):
@@ -82,7 +91,7 @@ if __name__ == "__main__":
 
 
     # Gerçek problem
-    p, q, cars = read_file("data/data.txt")["85-04"]
+    p, q, cars = load("85-04")
     best, best_cost = simulated_annealing(cars, p, q, T0=10.0, T_final=0.01, alpha=0.99, L=len(cars), seed=0)
     assert cost(best, cars, p, q) == best_cost      # dönen sıra gerçekten bu cost'u veriyor mu?
     print("SA en iyi cost =", best_cost)
