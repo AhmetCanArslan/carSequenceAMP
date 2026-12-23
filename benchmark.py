@@ -7,7 +7,7 @@ from multiprocessing import Pool
 from reader import read_file
 from sa import simulated_annealing as sa
 
-SEEDS = 5   # shortcut: makale için 30 seed gerekir, delta evaluation gelince artır
+SEEDS = 5   
 
 # Bilinen en iyi değerler (literatür). Set 2'nin hepsinin çözümü var -> 0.
 # Set 1: CSPLib sonuçlar sayfası. Gagné: Gravel, Gagné & Price (2005), Tablo 7.
